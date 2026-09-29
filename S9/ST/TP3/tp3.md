@@ -18,7 +18,7 @@ def load_data(filename="AirPassengers.txt"):
 
 
 def create_range_date(start, end):
-    return np.arange(start, end, dtype="datetime64[M]")
+    return np.arange(start, end, dtype="datetime64[M]") # M = mois, D = jour, h = heure, m = minute.
 
 
 def display_basic_data(data):
