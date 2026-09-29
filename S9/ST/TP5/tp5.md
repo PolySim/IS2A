@@ -113,6 +113,7 @@ def get_results(dates, data):
     serie = pd.Series(data, index=pd.to_datetime(dates))
     return MSTL(serie, periods=(48, 336)).fit()
 
+result = get_results(dates, data)
 residus = result.resid.dropna()
 
 def display_acf_pacf(residus):
@@ -139,18 +140,7 @@ from statsmodels.tsa.arima.model import ARIMA
 
 def fit_ARMA(residus, p, q):
     model = ARIMA(residus, order=(p, 0, q))
-    model_fit = model.fit()
-    return model_fit.summary()
-
-
-def find_best_params(residus):
-    models = [(x, y) for x in range(4) for y in range(4)]
-
-    for p, q in models:
-        model = ARIMA(residus, order=(p, 0, q))
-        model_fit = model.fit()
-
-        print(f"ARMA({p},{q}) AIC={model_fit.aic:.2f} BIC={model_fit.bic:.2f}")
+    return model.fit()
 
 def test_ARMA(train, test, p, q):
     model = fit_ARMA(train, p, q)
@@ -187,12 +177,69 @@ def compare_models(residus):
     return pd.DataFrame(results).sort_values("BIC")
 ```
 
-Les modèles les plus complexes permettent d'obtenir des erreurs de prédiction légèrement plus faibles. Parmi les modèles testés, ARMA(4,7) obtient notamment un MAE de 231,13 et un RMSE de 299,25. Cependant, l'amélioration du RMSE par rapport au modèle ARMA(1,0), qui obtient un RMSE de 301,78, n'est que d'environ 0,84 %.
-Le critère BIC, qui pénalise davantage la complexité des modèles, sélectionne ARMA(1,0) avec un BIC de 38252,51. Ce résultat est également cohérent avec l'étude précédente de l'ACF et de la PACF, qui suggérait principalement une composante autorégressive d'ordre 1.
-Ainsi, bien qu'ARMA(4,7) fournisse une erreur de prédiction légèrement plus faible, ARMA(1,0) constitue un modèle plus parcimonieux et conserve des performances proches.
+La comparaison porte sur les neuf combinaisons \(p,q \in \{0,1,2\}\). Les critères AIC et BIC sont calculés sur les 80 % premiers résidus ; MAE et RMSE portent sur la prévision des 20 % restants. Quelques résultats représentatifs (en MWh pour les erreurs) :
 
-### Partie 3 : Diagnostique du modèle
+| Modèle | AIC | BIC | MAE | RMSE |
+|:---|---:|---:|---:|---:|
+| ARMA(0,0) | 45 579,90 | 45 592,05 | 237,21 | 305,05 |
+| ARMA(1,0) | 38 234,27 | **38 252,51** | 233,88 | 301,78 |
+| ARMA(1,2) | **38 228,06** | 38 258,46 | 234,30 | 302,23 |
+| ARMA(2,1) | 38 236,10 | 38 266,49 | **232,60** | **300,52** |
 
-Les résidus du modèle sont globalement centrés autour de zéro. La moyenne mobile reste proche de zéro au cours du temps et ne présente pas de tendance particulière, ce qui indique que le modèle ne semble pas introduire de biais systématique.
-En revanche, la variance mobile n’est pas constante. Elle présente des fluctuations importantes ainsi que plusieurs pics au cours de la période. Les résidus sont donc hétéroscédastiques : leur dispersion varie dans le temps.
-Le modèle ARMA décrit donc relativement bien la dynamique moyenne de la série, mais il ne modélise pas complètement l’évolution de sa variance.
+L'AIC retient ARMA(1,2), tandis que le BIC retient ARMA(1,0). ARMA(2,1) a la plus faible erreur sur cette séparation, mais son gain de RMSE face à ARMA(1,0) n'est que de 1,26 MWh (environ 0,42 %). Nous retenons donc ARMA(1,0), cohérent avec la PACF et plus parcimonieux. Ces erreurs concernent uniquement les résidus de la décomposition, pas directement la demande d'électricité ; la décomposition a été calculée avant cette séparation. Le contrôle rétrospectif de la partie 4 réajuste, lui, la décomposition sur les seules données d'entraînement.
+
+## Partie 3 : Diagnostic du modèle
+
+### Question 1 — Résidus et variance
+
+On ajuste ARMA(1,0) aux résidus de MSTL, puis on représente les résidus du modèle et leur variance mobile sur 48 observations :
+
+```python
+model = fit_ARMA(residus, 1, 0)
+residus_arma = model.resid
+save_diagnostic_plots(residus_arma, Path("figure"))
+```
+
+![Résidus du modèle et variance mobile](figure/diagnostic_residus.png)
+
+Les résidus sont globalement centrés sur zéro (moyenne observée : −0,21 MWh), sans dérive visible, mais avec quelques valeurs extrêmes. Leur variance mobile fluctue nettement, d'environ 3 000 à plus de 20 000 MWh² : l'hypothèse d'une dispersion constante paraît peu plausible. Ce constat visuel ne remplace pas un test formel d'hétéroscédasticité.
+
+### Question 2 — Blancheur des résidus
+
+Le test de Ljung–Box examine l'hypothèse nulle d'absence d'autocorrélation jusqu'à chaque retard. Avec un degré de liberté retiré pour le paramètre autorégressif, on obtient :
+
+| Retard | Statistique | Valeur p |
+|---:|---:|---:|
+| 10 | 45,01 | 9,17 × 10⁻⁷ |
+| 20 | 66,36 | 3,67 × 10⁻⁷ |
+| 48 | 224,27 | 6,12 × 10⁻²⁵ |
+| 96 | 594,88 | 2,16 × 10⁻⁷³ |
+| 336 | 1 199,59 | 1,34 × 10⁻⁹⁷ |
+
+Toutes les valeurs p sont inférieures à 5 %. L'hypothèse de résidus blancs est donc rejetée, y compris aux horizons journalier et hebdomadaire. ARMA(1,0) ne capture pas toute la dépendance de la série ; il ne peut pas être considéré comme un modèle pleinement validé.
+
+### Question 3 — ACF des résidus
+
+![ACF des résidus ARMA](figure/acf_residus.png)
+
+La plupart des autocorrélations sont proches de zéro, mais plusieurs pics dépassent les bandes de confiance. Les coefficients aux retards 48, 96 et 336 valent respectivement environ −0,156, −0,266 et −0,183. Le modèle laisse donc des motifs liés aux périodes journalière et hebdomadaire. Les tests de Ljung–Box confirment que ces écarts ne sont pas de simples fluctuations isolées.
+
+## Partie 4 : Prévision de la série
+
+### Question 1 — Deux prochains jours
+
+La prévision porte sur 96 demi-heures, du lundi 28 août 2000 à 00 h au mardi 29 août 2000 à 23 h 30. On prolonge la tendance MSTL par la moyenne de ses 48 dernières valeurs, puis on répète les derniers cycles saisonniers de 48 et 336 points. La prévision ARMA(1,0) des résidus est ajoutée à ces trois composantes. Le programme complet est dans [`tp5.py`](tp5.py) et se lance avec `python tp5.py` dans l'environnement du TP.
+
+![Prévision de deux jours et intervalles](figure/prevision_2_jours.png)
+
+Les prévisions reproduisent les creux nocturnes et les pics diurnes attendus pour un lundi et un mardi. Par exemple, la demande prévue est de 21 986 MWh le 28 août à 00 h et de 27 165 MWh le 29 août à 23 h 30.
+
+### Question 2 — Intervalles et fiabilité
+
+Les bornes à 95 % proviennent de [`ARIMAResults.get_forecast`](https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima.model.ARIMAResults.get_forecast.html) appliqué aux résidus, puis de l'ajout de la tendance et des saisons prévues. Elles sont **conditionnelles** : elles supposent ces composantes connues, une tendance stable sur deux jours et un modèle ARMA adéquat. Leur largeur augmente avec l'horizon : environ 350 MWh au premier point prévu et 1 140 MWh au dernier.
+
+Un contrôle rétrospectif a été fait sur les deux derniers jours connus : MSTL et ARMA sont réajustés sur les observations antérieures, puis les 96 points suivants sont prévus. On obtient une MAE de 726,7 MWh, une RMSE de 938,3 MWh et seulement 50 % des observations dans les intervalles annoncés à 95 %. Ce seul bloc de validation ne suffit pas à estimer une couverture générale, mais il montre que les intervalles calculés ici sont trop optimistes pour cet exemple. L'autocorrélation résiduelle renforce cette réserve.
+
+### Question 3 — Cohérence avec l'analyse initiale
+
+Les oscillations journalières et le niveau élevé prévu pour les jours ouvrés sont cohérents avec la différence semaine/week-end observée initialement. La tendance étant prolongée à niveau constant, la prévision ne renseigne pas sur une éventuelle évolution à plus long terme. Compte tenu de la non-blancheur des résidus et du contrôle rétrospectif, le modèle donne surtout une forme saisonnière plausible ; ses valeurs ponctuelles et ses intervalles demandent de la prudence.
