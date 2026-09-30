@@ -1,0 +1,6 @@
+# Versions déjà présentes dans l'environnement virtuel fourni (Python 3.14.7).
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+matplotlib==3.11.2
+statsmodels==0.15.0
