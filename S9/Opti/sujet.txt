@@ -1,0 +1,17 @@
+Au cours de cette séance, nous allons :
+- implémenter le problème du sac-à-dos
+- implémenter un hill-climbing avec une stratégie best
+
+1/ Proposer une représentation pour les solutions du pb de sac à dos. Quelle est la taille de l'espace de recherche ?
+2/ Proposer une structure de données pour représenter les solutions.
+3/ Ecrire la fonction objectif pour ce problème puis l'implémenter.
+Nous allons utiliser l'opérateur de voisinage bit-flip
+3/ Rappeler en quoi consiste cet opérateur. Quelle est la taille du voisinage associé à cet opérateur pour une solution de taille N ?
+4/ Ecrire un algorithme qui permet de générer un voisin d'une solution. Préciser les entrées et sorties.
+5/ Implémenter cet algorithme
+6/ Ecrire un algorithme d'exploration de voisinage qui a une solution x associe la meilleure solution de son voisinage (si x est un optimum local cela sera elle-même) [Note : c'est la stratégie Best, et on prend une comparaison stricte]
+7/ Implémenter cet algorithme
+8/ Ecrire un algorithme qui permet de construire une première solution (ici vous pouvez prendre basiquement la solution avec que des zéros. vous réfléchirez par la suite à construire une solution plus "intelligente" avec un algorithme glouton)
+9/ Implémenter cet algorithme
+10/ Ecrire l'algorithme du hill-climbing utilisant les précédents algorithmes
+11/ Implémenter cet algorithme
