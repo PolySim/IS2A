@@ -84,9 +84,3 @@ HILL_CLIMBING(objets, C)
 ```
 
 La fonction `hill_climbing` part d’une solution admissible et son score augmente strictement à chaque déplacement. Comme l’espace de recherche est fini, l’algorithme termine. À l’arrêt, aucun bit-flip n’améliore la solution, mais cela ne garantit pas l’optimum global. Par exemple, avec `[(5, 3, 0), (4, 2, 0), (4, 2, 0)]` et une capacité de `4`, l’algorithme choisit d’abord le premier objet seul (valeur `5`) et s’y arrête. Prendre les deux autres objets vaut pourtant `8` : elle n’est pas accessible par un seul bit-flip.
-
-## Exécution
-
-L’implémentation est dans [`sac_a_dos.py`](sac_a_dos.py). La commande `python3 sac_a_dos.py` utilise la liste `[(3, 2, 0), (4, 3, 0), (5, 4, 0), (8, 5, 0)]` et une capacité de `7`. En ne notant que les bits de sélection, le parcours est `[0, 0, 0, 0] → [0, 0, 0, 1] → [1, 0, 0, 1]` ; le sac final pèse `7` et vaut `11`.
-
-**Notes de cours :** [`opti5A-cours1.pdf`](opti5A-cours1.pdf), p. 30–31 (sac à dos et représentation binaire) ; [`opti5A-cours2.pdf`](opti5A-cours2.pdf), diapositives 43 et 46–48 (optimum local et stratégie Best Improvement).
