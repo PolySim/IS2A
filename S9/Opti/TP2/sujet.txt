@@ -1,0 +1,11 @@
+Au cours de cette séance, nous allons :
+- implémenter un hill-climbing avec une stratégie first
+- intégrer les hill-climbing dans une recherche locale itérée
+- comparer les résultats de ces 2 stratégies sur les petites instances de la littérature (http://artemisa.unicauca.edu.co/~johnyortega/instances_01_KP/)
+
+1/ Rappeler en quoi consiste la stratégie first du hill-climbing. Dans quel ordre les voisins sont-ils visités ? Quel impact cela peut-il avoir ?
+2/ Ecrire un algorithme d'exploration de voisinage qui a une solution x associe la première solution de son voisinage qui est meilleure  (si x est un optimum local cela sera elle-même) [on considère une comparaison stricte].
+3/ Implémenter cet algorithme
+4/ Rappeler en quoi consiste la recherche locale itérée. Définir dans notre cas, la perturbation et l'acceptation.
+5/ Implémenter deux recherches locales itérées avec chacune une stratégie d'exploration du voisinage différente
+6/ Proposer un protocole expérimental pour évaluer les performances de ceux deux méthodes et les comparer sur les petites instances de la littérature
