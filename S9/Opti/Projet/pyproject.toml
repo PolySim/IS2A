@@ -1,0 +1,9 @@
+[project]
+name = "opti-ia"
+version = "0.1.0"
+description = "Optimisation des hyperparamètres d'une forêt aléatoire par algorithme génétique."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy",
+    "scikit-learn==1.7.2",
+]

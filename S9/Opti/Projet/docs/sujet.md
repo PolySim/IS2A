@@ -18,3 +18,31 @@ Expliquer en quoi la recherche des meilleurs hyperparamètres d'une Random Fores
 Définir deux espaces de recherche pour ce problème : un espace de recherche de taille raisonnable et un espace de recherche de taille importante.
 On précisera les domaines associés aux différents hyperparamètres et on calculera la cardinalité de chacun des deux espaces de recherche.
 Justifier l'intérêt d'étudier le problème dans ces deux configurations.
+
+## Deuxième Partie : Implémentation de l'algorithme génétique
+
+### Q3
+
+Proposer une méthode de croisement génétique adaptée à la représentation des solutions choisie. Justifier ce choix.
+
+### Q4
+
+Expliquer les principes de la sélection par roulette et la sélection par tournoi. On pourra notamment discuter de leurs avantages et inconvénients respectifs.
+
+### Q5
+
+Décrire précisément l'algorithme génétique proposé pour résoudre le problème. On mettra notamment en évidence les éléments suivants :
+
+- initialisation de la population
+- évaluation des individus
+- sélection des parents
+- croisement
+- mutation
+- remplacement de la population
+- critère d'arrêt
+
+On justifiera les choix effectués en tenant compte des caractéristiques du problème étudié.
+
+### Q6
+
+Implémenter au moins deux variantes de l'algorithme génétique, différant par les méthodes de sélection, de croisement, de mutation ou de remplacement. Justifier les choix effectués et comparer expérimentalement ces différentes variantes.
