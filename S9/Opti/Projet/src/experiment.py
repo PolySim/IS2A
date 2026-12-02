@@ -3,6 +3,8 @@ import csv
 import json
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from hashlib import sha256
+from io import BytesIO, TextIOWrapper
 from pathlib import Path
 from platform import python_version
 from time import perf_counter
@@ -47,10 +49,10 @@ def macro_f1(model, x, y) -> float:
     )
 
 
-def load_dataset(path: Path) -> tuple[NDArray[np.float64], NDArray[np.str_]]:
+def load_dataset(data: bytes) -> tuple[NDArray[np.float64], NDArray[np.str_]]:
     rows = []
     targets = []
-    with path.open(encoding="utf-8-sig", newline="") as source:
+    with TextIOWrapper(BytesIO(data), encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source, strict=True)
         header = next(reader, [])
         if len(header) != FEATURE_COUNT + 1 or header[-1] != "Target":
@@ -95,7 +97,11 @@ class EvaluationProtocol:
 
     @classmethod
     def from_csv(cls, path: Path, cv_jobs: int = 1) -> "EvaluationProtocol":
-        x, y = load_dataset(path)
+        return cls.from_csv_bytes(path.read_bytes(), cv_jobs)
+
+    @classmethod
+    def from_csv_bytes(cls, data: bytes, cv_jobs: int = 1) -> "EvaluationProtocol":
+        x, y = load_dataset(data)
         x_train, x_test, y_train, y_test = train_test_split(
             x,
             y,
@@ -293,17 +299,15 @@ def main(argv: list[str] | None = None) -> int:
             "--seeds exige au moins trois entiers distincts et positifs ou nuls"
         )
     try:
-        protocol = EvaluationProtocol.from_csv(args.data, cv_jobs=args.jobs)
+        data = args.data.read_bytes()
+        data_sha256 = sha256(data).hexdigest()
+        protocol = EvaluationProtocol.from_csv_bytes(data, cv_jobs=args.jobs)
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     spaces = tuple(SPACES) if args.space == "both" else (args.space,)
-    print(
-        json.dumps(
-            run_experiment(protocol, spaces, tuple(args.seeds), args.parallel_runs),
-            indent=2,
-            allow_nan=False,
-        )
-    )
+    report = run_experiment(protocol, spaces, tuple(args.seeds), args.parallel_runs)
+    report["sources"] = {"data_sha256": data_sha256}
+    print(json.dumps(report, indent=2, allow_nan=False))
     return 0
 
 

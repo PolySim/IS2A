@@ -46,3 +46,21 @@ On justifiera les choix effectués en tenant compte des caractéristiques du pro
 ### Q6
 
 Implémenter au moins deux variantes de l'algorithme génétique, différant par les méthodes de sélection, de croisement, de mutation ou de remplacement. Justifier les choix effectués et comparer expérimentalement ces différentes variantes.
+
+## Troisème Partie : Protocole expérimental et comparaisons
+
+### Q7
+
+Proposer et mettre en place un protocole expérimental permettant de comparer les résultats obtenus par les algorithmes génétiques avec ceux du paramétrage par défaut de RandomForestClassifier de scikit-learn. On veillera notamment à réaliser plusieurs répétitions des expérimentations avec différentes graines aléatoires, en utilisant des conditions d'évaluation comparables. On présentera les moyennes et écarts-types des performances obtenues et on réalisera des tests statistiques adaptés.
+
+### Q8
+
+Proposer et mettre en place un protocole expérimental pour comparer les résultats obtenus par les algorithmes génétiques avec les méthodes Grid Search et Random Search.
+On veillera à définir un budget d'évaluations comparable entre les méthodes lorsque cela est possible.
+On discutera notamment de la pertinence de ces différentes méthodes en fonction de la taille de l'espace de recherche.
+
+### Q9
+
+Présenter et analyser les résultats des différentes expérimentations.
+On réalisera notamment une étude comparative dans les deux espaces de recherche définis dans la première partie.
+On pourra représenter l'évolution de la meilleure valeur de la fonction objectif en fonction du nombre d'évaluations réalisées.
